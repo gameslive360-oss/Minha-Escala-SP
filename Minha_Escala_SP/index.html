@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Minha Escala SP</title>
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
+
+    <meta name="theme-color" content="#ffffff">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <div class="sidebar" id="sideMenu">
+        <div class="sidebar-header">
+            <span style="font-size: 1.2rem; font-weight: bold;">Menu</span>
+            <button class="action-btn btn-outline" style="width: auto; padding: 5px 10px;"
+                onclick="toggleMenu()">✕</button>
+        </div>
+
+        <div id="areaLogin">
+            <button class="action-btn btn-google" onclick="fazerLoginGoogle()">
+                <span>Entrar com Google</span>
+            </button>
+            <div class="login-warning">Faça login para salvar suas escalas.</div>
+        </div>
+
+        <div id="areaUsuario" class="user-profile">
+            <img id="userAvatar" src="" class="user-avatar" alt="Foto">
+            <div class="user-info">
+                <span id="userName" class="user-name">Usuário</span>
+                <span id="userEmail" class="user-email">email@exemplo.com</span>
+                <button class="action-btn btn-logout" onclick="fazerLogout()">Sair da Conta</button>
+            </div>
+        </div>
+        <hr style="border:0; border-top:1px solid #eee; width:100%; margin: 10px 0;">
+
+        <label>Navegar</label>
+        <div class="date-row">
+            <select id="mesSidebar" class="input-minimal" onchange="atualizarDataPeloMenu()"></select>
+            <input type="number" id="anoSidebar" class="input-minimal" style="width: 80px;"
+                onchange="atualizarDataPeloMenu()">
+        </div>
+
+        <label>Valor da Diária</label>
+        <input type="number" id="valorDia" class="input-minimal" value="221.00" onchange="calcularAutomatico()">
+
+        <label>Nuvem</label>
+        <div class="actions-row">
+            <button class="action-btn btn-save" id="btnSalvar" onclick="salvarNaNuvem()" disabled>☁️ Salvar</button>
+            <button class="action-btn btn-outline" id="btnCarregar" onclick="carregarDaNuvem()" disabled>📥
+                Carregar</button>
+        </div>
+
+        <label>Ferramentas</label>
+        <div class="actions-row">
+            <button class="action-btn btn-outline" onclick="marcarFinaisSemana()">Sáb/Dom</button>
+            <button class="action-btn btn-outline" style="color:red; border-color: #ffcccc;"
+                onclick="limparTudo()">Limpar</button>
+        </div>
+        <div class="actions-row">
+            <button class="action-btn btn-excel" onclick="gerarExcel()">Baixar Excel</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <button class="menu-btn" onclick="toggleMenu()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <button class="nav-arrow" onclick="mudarMes(-1)">‹</button>
+            <div class="month-year-selector">
+                <div id="txtMes" class="month-display">JANEIRO</div>
+                <div id="txtAno" class="year-display">2025</div>
+            </div>
+            <button class="nav-arrow" onclick="mudarMes(1)">›</button>
+        </header>
+
+        <div class="calendar-wrapper" id="swipeArea">
+            <div class="calendar-header">
+                <div>D</div>
+                <div>S</div>
+                <div>T</div>
+                <div>Q</div>
+                <div>Q</div>
+                <div>S</div>
+                <div>S</div>
+            </div>
+            <div class="calendar-grid" id="gridCalendario"></div>
+
+            <div id="listaFeriados" class="holiday-container"></div>
+        </div>
+
+        <div class="total-floating" id="totalBox">R$ 0,00</div>
+        <div class="summary-list" id="tabelaAgenda"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
